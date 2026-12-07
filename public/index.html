@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postar no Instagram</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: light-dark(#fafafa, #111);
+    color: light-dark(#111, #eee);
+  }
+  h1 { font-size: 1.3rem; }
+  form { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  input, textarea, button {
+    font-size: 1rem;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #888;
+    background: light-dark(#fff, #222);
+    color: inherit;
+  }
+  button {
+    background: #d6249f;
+    background: linear-gradient(45deg, #feda75, #d62976, #4f5bd5);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  #status { margin-top: 16px; white-space: pre-wrap; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+  <h1>📲 Postar vídeo no Instagram</h1>
+  <form id="form">
+    <input type="file" name="video" accept="video/mp4,video/quicktime" required>
+    <textarea name="caption" rows="3" placeholder="Legenda (opcional)"></textarea>
+    <button type="submit">Publicar</button>
+  </form>
+  <div id="status"></div>
+
+<script>
+  const form = document.getElementById('form');
+  const statusEl = document.getElementById('status');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    statusEl.textContent = 'Enviando e publicando... isso pode levar alguns minutos.';
+
+    const data = new FormData(form);
+    try {
+      const res = await fetch('/upload', { method: 'POST', body: data });
+      const json = await res.json();
+      if (json.ok) {
+        statusEl.textContent = '✅ Publicado com sucesso!';
+        form.reset();
+      } else {
+        statusEl.textContent = '❌ Erro: ' + json.error;
+      }
+    } catch (err) {
+      statusEl.textContent = '❌ Erro de conexão: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
